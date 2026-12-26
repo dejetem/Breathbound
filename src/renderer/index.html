@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src 'self' blob: mediastream:;" />
+  <title>Breathbound: Stillwater</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Full-viewport Sanctuary Canvas -->
+  <canvas id="sanctuary-canvas" aria-label="Breathbound Stillwater interactive lantern sanctuary"></canvas>
+
+  <!-- Hidden video & offscreen canvas for capturing RGB frames for SmartSpectra SDK -->
+  <canvas id="capture-canvas" width="640" height="360" hidden></canvas>
+
+  <!-- Top Sanctuary Bar -->
+  <header class="top-bar">
+    <div class="brand-group">
+      <div class="brand-title">Breathbound <span class="brand-sub">Stillwater</span></div>
+      <button id="vista-pill" class="pill pill-subtle" title="Click to gently shift sanctuary vista">
+        <span class="dot dot-teal"></span>
+        <span id="vista-name">Moonlit Cove</span>
+      </button>
+    </div>
+
+    <div class="stats-group" aria-live="polite">
+      <div class="stat-chip">
+        <span class="stat-label">Blossoms</span>
+        <span id="stat-blossoms" class="stat-value">0</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-label">Gates</span>
+        <span id="stat-gates" class="stat-value">0</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-label">Stars</span>
+        <span id="stat-stars" class="stat-value">0/6</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-label">Harmony</span>
+        <span id="stat-harmony" class="stat-value">0%</span>
+      </div>
+    </div>
+
+    <div class="controls-group">
+      <button id="btn-camera-toggle" class="pill pill-primary" title="Start or immediately pause camera & SmartSpectra sensing">
+        <span id="camera-dot" class="dot dot-idle"></span>
+        <span id="camera-btn-label">Start Live Sensing</span>
+      </button>
+      <button id="btn-pacer-toggle" class="icon-btn active" title="Toggle gentle 6-bpm moon breath pacer" aria-pressed="true">Pacer</button>
+      <button id="btn-audio-toggle" class="icon-btn active" title="Toggle generative ambient audio" aria-pressed="true">Audio</button>
+      <button id="btn-hud-toggle" class="icon-btn active" title="Toggle live SmartSpectra signal HUD" aria-pressed="true">HUD</button>
+      <button id="btn-drawer-toggle" class="icon-btn" title="Privacy, consent, and accessibility settings">Privacy &amp; Access</button>
+    </div>
+  </header>
+
+  <!-- Live SmartSpectra Bio-Signals HUD -->
+  <section id="bio-hud" class="bio-hud" aria-label="Live SmartSpectra Bio-Signals">
+    <div class="hud-camera-box">
+      <video id="camera-preview" autoplay playsinline muted></video>
+      <div id="camera-off-cover" class="camera-off-cover">
+        <span id="camera-off-text">Camera Off</span>
+      </div>
+      <div id="validation-pill" class="validation-pill">Ready</div>
+    </div>
+
+    <div class="hud-metric-card">
+      <div class="metric-head">
+        <span class="metric-title">Breathing</span>
+        <span id="breath-phase-badge" class="mini-badge">Steady</span>
+      </div>
+      <div class="metric-readout">
+        <span id="val-breath-rate">--</span>
+        <span class="metric-unit">rpm</span>
+      </div>
+      <canvas id="spark-breath" class="sparkline" width="180" height="42"></canvas>
+      <div class="metric-hint">Inhale to rise &bull; Exhale to bloom</div>
+    </div>
+
+    <div class="hud-metric-card">
+      <div class="metric-head">
+        <span class="metric-title">Pulse &amp; Pleth</span>
+        <span id="pulse-stable-badge" class="mini-badge">Waiting</span>
+      </div>
+      <div class="metric-readout">
+        <span id="val-pulse-rate">--</span>
+        <span class="metric-unit">bpm</span>
+      </div>
+      <canvas id="spark-pleth" class="sparkline" width="180" height="42"></canvas>
+      <div class="metric-hint">Drives lantern heartbeat glow</div>
+    </div>
+
+    <div class="hud-metric-card">
+      <div class="metric-head">
+        <span class="metric-title">HRV &amp; Calm</span>
+        <span id="hrv-stable-badge" class="mini-badge">Building</span>
+      </div>
+      <div class="metric-readout">
+        <span id="val-hrv-rmssd">--</span>
+        <span class="metric-unit">ms RMSSD</span>
+      </div>
+      <div class="coherence-bar">
+        <div id="coherence-fill" class="coherence-fill" style="width: 45%"></div>
+      </div>
+      <div class="metric-hint">Awakens aurora sky &amp; koi</div>
+    </div>
+
+    <div class="hud-metric-card hud-face-card">
+      <div class="metric-head">
+        <span class="metric-title">Face &amp; Mode</span>
+        <span id="sdk-mode-badge" class="mini-badge badge-teal">Preview</span>
+      </div>
+      <div class="face-pills">
+        <span id="pill-blink" class="face-pill">Blink &rarr; Ripple</span>
+        <span id="pill-smile" class="face-pill">Smile &rarr; Bloom Aura</span>
+        <span id="pill-talk" class="face-pill">Voice: Quiet</span>
+      </div>
+      <div class="metric-hint" id="keyboard-hint">Keys: &uarr;/&darr; Glide &bull; Space Ripple &bull; B Aura</div>
+    </div>
+  </section>
+
+  <!-- Guided SmartSpectra Attunement Warm-Up Bar -->
+  <div id="attunement-bar" class="attunement-bar" hidden role="status" aria-live="polite">
+    <span class="attunement-title" id="attunement-title">Attuning to your rhythm...</span>
+    <div class="attunement-steps">
+      <span id="attune-face" class="attune-step">Face</span>
+      <span class="attune-arrow">&rarr;</span>
+      <span id="attune-breath" class="attune-step">Breath</span>
+      <span class="attune-arrow">&rarr;</span>
+      <span id="attune-pulse" class="attune-step">Pulse</span>
+      <span class="attune-arrow">&rarr;</span>
+      <span id="attune-hrv" class="attune-step">HRV</span>
+    </div>
+  </div>
+
+  <!-- Toast banner for friendly guidance / errors -->
+  <div id="toast-banner" class="toast-banner" hidden role="status" aria-live="polite"></div>
+
+  <!-- End-of-Session Sanctuary Postcard Modal -->
+  <div id="postcard-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="postcard-title">
+    <div class="modal-card postcard-card">
+      <div class="modal-eyebrow">Sanctuary Reflection</div>
+      <h2 id="postcard-title">Stillwater Moment Complete</h2>
+      <p class="modal-lead" id="postcard-subtitle">You drifted through Moonlit Cove.</p>
+      <div class="postcard-grid">
+        <div class="postcard-stat">
+          <span class="postcard-num" id="pc-blossoms">0</span>
+          <span class="postcard-lbl">Blossoms</span>
+        </div>
+        <div class="postcard-stat">
+          <span class="postcard-num" id="pc-gates">0</span>
+          <span class="postcard-lbl">Spirit Gates</span>
+        </div>
+        <div class="postcard-stat">
+          <span class="postcard-num" id="pc-stars">0/6</span>
+          <span class="postcard-lbl">Constellation</span>
+        </div>
+        <div class="postcard-stat">
+          <span class="postcard-num" id="pc-harmony">0%</span>
+          <span class="postcard-lbl">Harmony</span>
+        </div>
+      </div>
+      <p class="postcard-privacy">Camera stopped. No video or raw physiological traces were recorded.</p>
+      <div class="modal-actions">
+        <button id="btn-postcard-continue" class="btn-primary">Continue Exploring</button>
+        <button id="btn-postcard-reset" class="btn-secondary">Begin Fresh Sanctuary</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- First-Run Consent & Setup Modal -->
+  <div id="consent-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="consent-title">
+    <div class="modal-card">
+      <div class="modal-eyebrow">Presage SmartSpectra SDK &bull; Consent &amp; Privacy</div>
+      <h1 id="consent-title">Welcome to Breathbound: Stillwater</h1>
+      <p class="modal-lead">
+        Guide a floating lantern across a moonlit lake using your live breathing, pulse, HRV, and gentle facial expressions — completely hands-free.
+      </p>
+
+      <div class="disclosure-box">
+        <h3>How Your Camera &amp; Data Are Handled</h3>
+        <ul>
+          <li><strong>Explicit Consent &amp; Instant Shutter:</strong> Your webcam stays completely off until you click <em>Grant Consent &amp; Begin</em>. You can pause or stop it in one click at any time.</li>
+          <li><strong>No Raw Video Storage:</strong> Frames are processed in memory by the Presage SmartSpectra SDK to derive live signals (breathing, pulse/HRV, blink, expression). Breathbound never records or saves video.</li>
+          <li><strong>SDK Telemetry Control:</strong> Presage's SDK offers optional diagnostic telemetry (session summaries &amp; device readiness; never video or vital values). It is <strong>disabled by default</strong> here — toggle below if you'd like to enable it.</li>
+          <li><strong>Everyday Wellbeing Only:</strong> Breathbound is an interactive game and calm sanctuary. It is <strong>not a medical device</strong> and does not diagnose, treat, or provide medical advice.</li>
+        </ul>
+      </div>
+
+      <div class="form-group">
+        <label for="input-api-key">SmartSpectra API Key <span id="api-key-status" class="label-note"></span></label>
+        <input id="input-api-key" type="password" placeholder="Paste your Presage SmartSpectra API key (or set SMARTSPECTRA_API_KEY in .env)" autocomplete="off" />
+      </div>
+
+      <div class="toggle-list">
+        <label class="toggle-row">
+          <input id="chk-telemetry" type="checkbox" />
+          <span>Enable Presage SDK diagnostic telemetry <small>(optional; off by default — sends device readiness summaries only, no video or vitals)</small></span>
+        </label>
+        <label class="toggle-row">
+          <input id="chk-reflections" type="checkbox" />
+          <span>Save local sanctuary reflections on this device <small>(optional; blossoms &amp; harmony summary only, 1-click delete anytime)</small></span>
+        </label>
+      </div>
+
+      <div id="runtime-note" class="runtime-note" hidden></div>
+
+      <div class="modal-actions">
+        <button id="btn-consent-start" class="btn-primary">Grant Consent &amp; Begin Live Session</button>
+        <button id="btn-preview-mode" class="btn-secondary">Explore Without Camera (Preview)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy & Accessibility Side Drawer -->
+  <aside id="settings-drawer" class="drawer" hidden aria-label="Privacy and Accessibility Settings">
+    <div class="drawer-header">
+      <h2>Privacy &amp; Accessibility</h2>
+      <button id="btn-drawer-close" class="icon-btn" aria-label="Close settings">Close</button>
+    </div>
+
+    <div class="drawer-section">
+      <h3>Camera &amp; SmartSpectra Privacy</h3>
+      <p id="drawer-consent-status" class="drawer-meta"></p>
+      <div class="drawer-actions">
+        <button id="btn-revoke-consent" class="btn-secondary">Revoke Consent &amp; Stop Camera</button>
+        <button id="btn-reopen-setup" class="btn-secondary">Update API Key / Consent</button>
+      </div>
+      <label class="toggle-row">
+        <input id="drawer-chk-telemetry" type="checkbox" />
+        <span>Allow Presage SDK diagnostic telemetry</span>
+      </label>
+      <label class="toggle-row">
+        <input id="drawer-chk-preview" type="checkbox" checked />
+        <span>Show self-view camera thumbnail in HUD</span>
+      </label>
+    </div>
+
+    <div class="drawer-section">
+      <h3>Accessibility &amp; Comfort</h3>
+      <label class="toggle-row">
+        <input id="drawer-chk-reduced" type="checkbox" />
+        <span>Reduced motion (slower parallax &amp; gentler shimmer)</span>
+      </label>
+      <label class="toggle-row">
+        <input id="drawer-chk-contrast" type="checkbox" />
+        <span>High-contrast HUD cards &amp; text</span>
+      </label>
+      <label class="toggle-row">
+        <input id="drawer-chk-keyboard" type="checkbox" checked />
+        <span>Keyboard &amp; click assist (&uarr;/&darr; glide, Space ripple, B aura)</span>
+      </label>
+    </div>
+
+    <div class="drawer-section">
+      <h3>Local Data &amp; Reflections</h3>
+      <label class="toggle-row">
+        <input id="drawer-chk-reflections" type="checkbox" />
+        <span>Save local session reflections (device-only)</span>
+      </label>
+      <div id="reflections-list" class="reflections-list"></div>
+      <button id="btn-delete-data" class="btn-danger">Delete All Local Data</button>
+    </div>
+  </aside>
+
+  <script src="./audio.js"></script>
+  <script src="./game.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
