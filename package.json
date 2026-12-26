@@ -1,0 +1,35 @@
+{
+  "name": "breathbound-stillwater",
+  "version": "1.0.0",
+  "description": "Breathbound: A bio-reactive cozy lantern sanctuary powered by the Presage SmartSpectra SDK",
+  "main": "dist/main/index.js",
+  "scripts": {
+    "build:main": "tsc -p tsconfig.main.json",
+    "build:renderer": "tsc -p tsconfig.renderer.json && cp src/renderer/index.html src/renderer/styles.css dist/renderer/",
+    "build:sidecar": "tsc -p tsconfig.sidecar.json",
+    "build": "npm run build:main && npm run build:renderer",
+    "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.renderer.json --noEmit && tsc -p tsconfig.sidecar.json --noEmit",
+    "test:e2e": "npm run build && tsc -p tsconfig.tests.json && electron dist-tests/tests/e2e.js",
+    "start": "npm run build && electron .",
+    "dev": "npm run build && electron . --dev"
+  },
+  "keywords": [
+    "smartspectra",
+    "presage",
+    "electron",
+    "biofeedback",
+    "cozy-game",
+    "wellbeing",
+    "accessibility"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@smartspectra/node-sdk": "latest",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "electron": "^35.0.0",
+    "typescript": "^7.0.2"
+  }
+}
