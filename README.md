@@ -61,6 +61,10 @@ docker compose up -d
 # Terminal 2: Launch the Electron app
 npm start
 ```
+---
+
+## Demo
+[Watch the live demo video](https://github.com/dejetem/Breathbound/blob/main/demo/breathbound-demo.webm)
 
 ---
 
