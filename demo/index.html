@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Breathbound: Stillwater — Live Demo</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --bg-mid: #0e203b;
+      --glass: rgba(11, 21, 38, 0.78);
+      --border: rgba(173, 219, 232, 0.22);
+      --text: #eef6ff;
+      --muted: #9db4cc;
+      --teal: #6ef0dc;
+      --amber: #ffcf7d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 78% 18%, rgba(110, 240, 220, 0.16), transparent 36%),
+        radial-gradient(circle at 20% 80%, rgba(255, 207, 125, 0.12), transparent 40%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-mid) 100%);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 980px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    .eyebrow {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff6e0;
+    }
+
+    p {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .video-wrap {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #040811;
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 70vh;
+    }
+
+    .actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    a.btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    a.btn:hover {
+      background: rgba(110, 240, 220, 0.14);
+      border-color: rgba(110, 240, 220, 0.5);
+    }
+
+    a.btn-primary {
+      background: rgba(45, 158, 149, 0.25);
+      border-color: rgba(110, 240, 220, 0.5);
+      color: var(--teal);
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="eyebrow">Presage SmartSpectra SDK Challenge &bull; Round Two</div>
+    <h1>Breathbound: Stillwater — Live Demo</h1>
+    <p>
+      A hands-free, bio-reactive nocturnal lantern sanctuary responding in real time to breathing, pulse, HRV, blinks, and facial expressions via the Presage SmartSpectra SDK.
+    </p>
+
+    <div class="video-wrap">
+      <video controls playsinline preload="metadata">
+        <source src="./breathbound-demo.webm" type="video/webm" />
+        Your browser does not support embedded WebM video.
+        <a href="./breathbound-demo.webm">Download breathbound-demo.webm</a> to watch locally.
+      </video>
+    </div>
+
+    <div class="actions">
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://github.com/dejetem/Breathbound">View Source on GitHub</a>
+        <a class="btn" href="./breathbound-demo.webm" download>Download Video (.webm)</a>
+      </div>
+      <span class="note">Best viewed in Chrome, Firefox, Edge, or Safari 16+.</span>
+    </div>
+  </main>
+</body>
+</html>
